@@ -1,0 +1,7 @@
+{
+  "name": "reset-pulse",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "RESET Pulse — AI content evaluator for the #OneMinuteReset campaign."
+}

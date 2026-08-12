@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RESET · Multichannel Orchestrator</title>
+  <style>
+    :root{
+      --dark:#1B4332;
+      --mid:#2D6A4F;
+      --moss:#5B8266;
+      --mint:#D8F3DC;
+      --tint:#EFF7F1;
+      --ink:#1B2A23;
+      --muted:#5C6B62;
+      --red:#A94442;
+      --gold:#C9A24B;
+      --white:#fff;
+      --border:#CFE0D5;
+      --line:#D5E3DA;
+    }
+
+    *{box-sizing:border-box}
+
+    body{
+      margin:0;
+      min-height:100vh;
+      background:var(--tint);
+      color:var(--ink);
+      font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    }
+
+    button{font:inherit}
+
+    .top-strip{height:14px;background:#143C30}
+
+    .header{
+      background:var(--dark);
+      padding:22px 36px;
+    }
+
+    .header-title{
+      color:#fff;
+      font-family:Georgia,serif;
+      font-size:25px;
+      font-weight:700;
+      letter-spacing:6px;
+    }
+
+    .header-title span{color:var(--mint)}
+
+    .header-subtitle{
+      margin-top:6px;
+      color:var(--mint);
+      font-size:14px;
+      line-height:1.45;
+    }
+
+    .container{
+      width:min(1320px,calc(100% - 64px));
+      margin:0 auto;
+      padding:34px 0 50px;
+    }
+
+    .scenario-row{
+      display:flex;
+      align-items:center;
+      flex-wrap:wrap;
+      gap:10px;
+      margin-bottom:26px;
+    }
+
+    .scenario-button{
+      padding:11px 17px;
+      border-radius:13px;
+      border:1.5px solid var(--border);
+      background:rgba(255,255,255,.9);
+      color:var(--ink);
+      font-size:14px;
+      font-weight:700;
+      cursor:pointer;
+      transition:.18s ease;
+    }
+
+    .scenario-button:hover{transform:translateY(-1px)}
+
+    .scenario-button.active{
+      background:var(--dark);
+      border-color:var(--dark);
+      color:#fff;
+    }
+
+    .message-count{
+      margin-left:auto;
+      color:var(--moss);
+      font-size:14px;
+      font-weight:750;
+    }
+
+    .card{
+      background:rgba(255,255,255,.84);
+      border:1px solid rgba(207,224,213,.45);
+      border-radius:22px;
+      box-shadow:0 8px 30px rgba(27,67,50,.06);
+      backdrop-filter:blur(3px);
+    }
+
+    .timeline-card{
+      padding:25px 28px 22px;
+      margin-bottom:26px;
+    }
+
+    .timeline-days{
+      position:relative;
+      height:38px;
+      min-width:760px;
+    }
+
+    .day-label{
+      position:absolute;
+      transform:translateX(-50%);
+      color:var(--muted);
+      font-size:12px;
+      font-weight:700;
+      white-space:nowrap;
+    }
+
+    .timeline-scroll{overflow-x:auto}
+
+    .lane{
+      position:relative;
+      min-width:760px;
+      height:78px;
+      margin-bottom:12px;
+      border-radius:15px;
+      background:rgba(239,247,241,.95);
+    }
+
+    .lane-label{
+      position:absolute;
+      left:14px;
+      top:9px;
+      font-size:13px;
+      font-weight:800;
+    }
+
+    .lane-line{
+      position:absolute;
+      left:6%;
+      right:6%;
+      top:48px;
+      height:2px;
+      background:var(--line);
+    }
+
+    .timeline-dot{
+      position:absolute;
+      top:37px;
+      transform:translateX(-50%);
+      border-radius:999px;
+      cursor:pointer;
+      transition:.16s ease;
+      padding:0;
+    }
+
+    .timeline-dot:hover{transform:translateX(-50%) scale(1.08)}
+
+    .timeline-note{
+      margin-top:5px;
+      color:var(--muted);
+      font-size:12px;
+      line-height:1.5;
+    }
+
+    .detail-grid{
+      display:grid;
+      grid-template-columns:minmax(0,2fr) minmax(280px,1fr);
+      gap:22px;
+      margin-bottom:26px;
+    }
+
+    .message-card{padding:26px 30px}
+
+    .message-meta{
+      display:flex;
+      align-items:center;
+      flex-wrap:wrap;
+      gap:9px;
+      margin-bottom:12px;
+    }
+
+    .lane-pill{
+      padding:5px 11px;
+      border-radius:999px;
+      color:#fff;
+      font-size:12px;
+      font-weight:800;
+    }
+
+    .day-text{
+      color:var(--muted);
+      font-size:12px;
+      font-weight:700;
+    }
+
+    .suppressed{
+      color:var(--red);
+      font-size:12px;
+      font-weight:800;
+    }
+
+    .message-name{
+      margin-bottom:10px;
+      color:var(--dark);
+      font-size:19px;
+      font-weight:800;
+    }
+
+    .message-copy{
+      font-size:15px;
+      line-height:1.65;
+    }
+
+    .kpi-card{
+      padding:26px 28px;
+      background:linear-gradient(135deg,rgba(216,243,220,.95),rgba(197,229,205,.92));
+    }
+
+    .eyebrow{
+      margin-bottom:7px;
+      color:var(--moss);
+      font-size:12px;
+      font-weight:800;
+      letter-spacing:.15em;
+      text-transform:uppercase;
+    }
+
+    .kpi-card .eyebrow{color:var(--mid)}
+
+    .kpi-value{
+      color:var(--dark);
+      font-size:18px;
+      font-weight:800;
+    }
+
+    .small-note{
+      margin-top:15px;
+      color:var(--muted);
+      font-size:12px;
+      line-height:1.5;
+    }
+
+    .handoff-card{padding:30px}
+
+    .handoff-grid{
+      display:grid;
+      grid-template-columns:repeat(3,minmax(0,1fr));
+      gap:15px;
+    }
+
+    .handoff-box{
+      padding:18px;
+      border-radius:14px;
+      background:var(--tint);
+      font-size:14px;
+      line-height:1.6;
+    }
+
+    .handoff-box b{color:var(--dark)}
+
+    .consent-box{
+      margin-top:18px;
+      padding:14px 16px;
+      border-radius:13px;
+      background:var(--dark);
+      color:var(--mint);
+      font-size:12px;
+      line-height:1.55;
+    }
+
+    @media(max-width:900px){
+      .container{width:min(100% - 22px,1320px);padding-top:18px}
+      .scenario-row{align-items:stretch}
+      .message-count{width:100%;margin-left:0}
+      .detail-grid{grid-template-columns:1fr}
+      .handoff-grid{grid-template-columns:1fr}
+    }
+
+    @media(max-width:520px){
+      .header{padding:19px 20px}
+      .header-title{font-size:19px;letter-spacing:3px}
+      .timeline-card,.message-card,.kpi-card,.handoff-card{padding:19px}
+      .scenario-button{width:100%;text-align:left}
+    }
+  </style>
+</head>
+<body>
+  <div class="top-strip"></div>
+
+  <header class="header">
+    <div class="header-title">RESET <span>· MULTICHANNEL ORCHESTRATOR</span></div>
+    <div class="header-subtitle">
+      Social media → Email → WhatsApp, one automated journey. Pick a scenario and watch which messages fire.
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="scenarioRow" class="scenario-row"></section>
+
+    <section class="card timeline-card">
+      <div class="timeline-scroll">
+        <div id="timelineDays" class="timeline-days"></div>
+        <div id="timelineLanes"></div>
+      </div>
+      <div class="timeline-note">
+        ● filled = fires in this scenario · ○ hollow = suppressed by consent/behavior branch · click any dot for the message detail
+      </div>
+    </section>
+
+    <section id="detailGrid" class="detail-grid">
+      <article class="card message-card">
+        <div id="messageMeta" class="message-meta"></div>
+        <div id="messageName" class="message-name"></div>
+        <div id="messageCopy" class="message-copy"></div>
+      </article>
+
+      <aside class="card kpi-card">
+        <div class="eyebrow">KPI this message moves</div>
+        <div id="kpiValue" class="kpi-value"></div>
+        <div class="small-note">
+          Logged to the Weekly Tracker &amp; Pulse Log in RESET_KPI_Dashboard.xlsx
+        </div>
+      </aside>
+    </section>
+
+    <section class="card handoff-card">
+      <div class="eyebrow">Why three channels — the handoff logic</div>
+      <div class="handoff-grid">
+        <div class="handoff-box">
+          <b>Social captures</b> — attention lives on TikTok/IG. Its only job: earn the quiz click. It cannot nurture because the algorithm owns the reach.
+        </div>
+        <div class="handoff-box">
+          <b>Email converts</b> — owned, personalized by quiz data, carries the offer and the how-to. Its job ends at habit onboarding.
+        </div>
+        <div class="handoff-box">
+          <b>WhatsApp retains</b> — 90%+ open rates in Egypt make it the habit engine: streaks, nudges, one-tap reorder. W3 pushes the customer back out to social with UGC, closing the loop.
+        </div>
+      </div>
+      <div class="consent-box">
+        Consent-gated at every branch (Law 151/2020): no email without email consent, no WhatsApp without explicit opt-in, STOP honored instantly — the hollow dots in the scenarios above are that governance made visible.
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const C = {
+      dark:"#1B4332", mid:"#2D6A4F", moss:"#5B8266",
+      mint:"#D8F3DC", tint:"#EFF7F1", ink:"#1B2A23",
+      muted:"#5C6B62", red:"#A94442", gold:"#C9A24B"
+    };
+
+    const LANES = [
+      { key:"social", label:"Social (TikTok / IG)", color:C.dark },
+      { key:"email", label:"Email", color:C.mid },
+      { key:"whatsapp", label:"WhatsApp", color:C.moss }
+    ];
+
+    const MESSAGES = [
+      {
+        id:"s1", lane:"social", day:0,
+        name:"Hero film / creator duet",
+        kpi:"reach · view rate",
+        copy:"Paid + organic: the hero film and seeded duets. CTA → Skin Reset Quiz. utm_content ties every lead to the exact creative (scored by RESET Pulse).",
+        cond:s => true
+      },
+      {
+        id:"s2", lane:"social", day:1,
+        name:"Retargeting: static ad B",
+        kpi:"CTR",
+        copy:"“Long day? One minute.” shown to video viewers who didn't click. Frequency cap 3/week.",
+        cond:s => !s.clickedQuiz
+      },
+      {
+        id:"e1", lane:"email", day:0,
+        name:"E1 · Routine email (immediate)",
+        kpi:"open rate",
+        copy:"Subject: “Your reset routine is ready ❄” — personalized by quiz occasion (commute/gym/pre-makeup) + first-order code. Fires the moment the quiz completes.",
+        cond:s => s.clickedQuiz && s.emailConsent
+      },
+      {
+        id:"e2", lane:"email", day:2,
+        name:"E2 · Reminder + social proof",
+        kpi:"open rate · CVR",
+        copy:"Subject: “Long day? Your skin gets a reset in 60 seconds” — only if no order after 48h. Two real user quotes + the code. One CTA above the fold.",
+        cond:s => s.clickedQuiz && s.emailConsent && !s.ordered
+      },
+      {
+        id:"e3", lane:"email", day:3,
+        name:"E3 · Post-purchase how-to",
+        kpi:"QR scan rate",
+        copy:"3 GIFs: wipe → press → breathe. Invites the pack-QR scan → challenge + WhatsApp opt-in. Fires on delivery.",
+        cond:s => s.ordered
+      },
+      {
+        id:"e4", lane:"email", day:19,
+        name:"E4 · Replenishment",
+        kpi:"repeat rate ★",
+        copy:"Subject: “Your jar is thinking about retirement” — one-tap reorder + streak points balance + subscription offer.",
+        cond:s => s.ordered
+      },
+      {
+        id:"w0", lane:"whatsapp", day:4,
+        name:"W0 · Welcome (opt-in)",
+        kpi:"opt-in rate",
+        copy:"“You're in 👋 One minute a day, that's the whole deal. Reply STOP anytime.” Approved template, Arabic-first.",
+        cond:s => s.ordered && s.waConsent
+      },
+      {
+        id:"w1", lane:"whatsapp", day:5,
+        name:"W1 · Day-1 anchor",
+        kpi:"habit start",
+        copy:"“Tonight's minute: after you get home, before the phone. One pad. Breathe. 🧊” Anchors the ritual to an existing moment.",
+        cond:s => s.ordered && s.waConsent
+      },
+      {
+        id:"w2", lane:"whatsapp", day:7,
+        name:"W2 · Streak nudge",
+        kpi:"streak length",
+        copy:"“3 days, 3 resets? Keep the streak 🔥🔥🔥” Gamified consistency — the habit engine.",
+        cond:s => s.ordered && s.waConsent
+      },
+      {
+        id:"w3", lane:"whatsapp", day:11,
+        name:"W3 · Challenge invite",
+        kpi:"UGC posts",
+        copy:"“One week of minutes. Post your reset, tag #OneMinuteReset — 50 points on your next jar.” WhatsApp pushes back OUT to social: the loop.",
+        cond:s => s.ordered && s.waConsent
+      },
+      {
+        id:"w5", lane:"whatsapp", day:21,
+        name:"W5 · Reorder link",
+        kpi:"repeat rate ★",
+        copy:"“Your jar's almost done and your streak isn't. Reorder in one tap.” Timed to pad depletion (60 pads ≈ 3 weeks of daily use).",
+        cond:s => s.ordered && s.waConsent
+      },
+      {
+        id:"s3", lane:"social", day:12,
+        name:"UGC repost (their post!)",
+        kpi:"earned reach",
+        copy:"The customer's #OneMinuteReset post is reposted (with consent) and the best UGC enters the paid rotation — the customer becomes the next lead's first touchpoint.",
+        cond:s => s.ordered && s.waConsent
+      }
+    ];
+
+    const SCENARIOS = {
+      "Full journey (ideal)": { clickedQuiz:true, emailConsent:true, ordered:true, waConsent:true },
+      "Quiz, no purchase yet": { clickedQuiz:true, emailConsent:true, ordered:false, waConsent:false },
+      "Bought, no WhatsApp opt-in": { clickedQuiz:true, emailConsent:true, ordered:true, waConsent:false },
+      "Saw ads only": { clickedQuiz:false, emailConsent:false, ordered:false, waConsent:false }
+    };
+
+    let currentScenario = "Full journey (ideal)";
+    let selectedId = "s1";
+
+    const scenarioRow = document.getElementById("scenarioRow");
+    const timelineDays = document.getElementById("timelineDays");
+    const timelineLanes = document.getElementById("timelineLanes");
+    const messageMeta = document.getElementById("messageMeta");
+    const messageName = document.getElementById("messageName");
+    const messageCopy = document.getElementById("messageCopy");
+    const kpiValue = document.getElementById("kpiValue");
+
+    const dayX = d => 6 + (d / 30) * 88;
+
+    function activeScenario(){
+      return SCENARIOS[currentScenario];
+    }
+
+    function selectedMessage(){
+      return MESSAGES.find(m => m.id === selectedId);
+    }
+
+    function setScenario(name){
+      currentScenario = name;
+      render();
+    }
+
+    function setSelected(id){
+      selectedId = id;
+      render();
+    }
+
+    function renderScenarioButtons(){
+      scenarioRow.innerHTML = "";
+
+      Object.keys(SCENARIOS).forEach(name => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "scenario-button" + (name === currentScenario ? " active" : "");
+        button.textContent = name;
+        button.addEventListener("click", () => setScenario(name));
+        scenarioRow.appendChild(button);
+      });
+
+      const count = MESSAGES.filter(m => m.cond(activeScenario())).length;
+      const counter = document.createElement("div");
+      counter.className = "message-count";
+      counter.textContent = `${count}/${MESSAGES.length} messages fire`;
+      scenarioRow.appendChild(counter);
+    }
+
+    function renderDays(){
+      timelineDays.innerHTML = "";
+      [0,5,10,15,20,25,30].forEach(day => {
+        const label = document.createElement("div");
+        label.className = "day-label";
+        label.style.left = `${dayX(day)}%`;
+        label.textContent = `Day ${day}`;
+        timelineDays.appendChild(label);
+      });
+    }
+
+    function renderTimeline(){
+      timelineLanes.innerHTML = "";
+      const scenario = activeScenario();
+
+      LANES.forEach(lane => {
+        const laneEl = document.createElement("div");
+        laneEl.className = "lane";
+
+        const label = document.createElement("div");
+        label.className = "lane-label";
+        label.style.color = lane.color;
+        label.textContent = lane.label;
+        laneEl.appendChild(label);
+
+        const line = document.createElement("div");
+        line.className = "lane-line";
+        laneEl.appendChild(line);
+
+        MESSAGES.filter(m => m.lane === lane.key).forEach(message => {
+          const active = message.cond(scenario);
+          const selected = message.id === selectedId;
+
+          const dot = document.createElement("button");
+          dot.type = "button";
+          dot.className = "timeline-dot";
+          dot.title = message.name;
+          dot.style.left = `${dayX(message.day)}%`;
+          dot.style.width = selected ? "27px" : "19px";
+          dot.style.height = selected ? "27px" : "19px";
+          dot.style.background = active ? lane.color : "#FFFFFF";
+          dot.style.border = `2.5px solid ${active ? lane.color : "#C3CFC7"}`;
+          dot.style.opacity = active ? "1" : ".55";
+          dot.style.boxShadow = selected ? `0 0 0 5px ${C.mint}` : "none";
+          dot.addEventListener("click", () => setSelected(message.id));
+
+          laneEl.appendChild(dot);
+        });
+
+        timelineLanes.appendChild(laneEl);
+      });
+    }
+
+    function renderDetail(){
+      const scenario = activeScenario();
+      const message = selectedMessage();
+      const lane = LANES.find(l => l.key === message.lane);
+      const active = message.cond(scenario);
+
+      messageMeta.innerHTML = "";
+
+      const pill = document.createElement("span");
+      pill.className = "lane-pill";
+      pill.style.background = lane.color;
+      pill.textContent = lane.label;
+      messageMeta.appendChild(pill);
+
+      const day = document.createElement("span");
+      day.className = "day-text";
+      day.textContent = `Day ${message.day}`;
+      messageMeta.appendChild(day);
+
+      if(!active){
+        const suppressed = document.createElement("span");
+        suppressed.className = "suppressed";
+        suppressed.textContent = "· suppressed in this scenario";
+        messageMeta.appendChild(suppressed);
+      }
+
+      messageName.textContent = message.name;
+      messageCopy.textContent = message.copy;
+      kpiValue.textContent = message.kpi;
+    }
+
+    function render(){
+      renderScenarioButtons();
+      renderDays();
+      renderTimeline();
+      renderDetail();
+    }
+
+    render();
+  </script>
+</body>
+</html>
